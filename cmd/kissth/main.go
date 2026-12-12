@@ -19,6 +19,7 @@ import (
 	"github.com/Sanj1mi/kissth-go/internal/app"
 	"github.com/Sanj1mi/kissth-go/internal/config"
 	"github.com/Sanj1mi/kissth-go/internal/doctor"
+	"github.com/Sanj1mi/kissth-go/internal/nvim"
 )
 
 // Set by the linker, see Makefile.
@@ -99,6 +100,7 @@ func run(cmd string, args []string) error {
 
 func newService(cfg config.Config) *app.Service {
 	return &app.Service{
+		Sinks:   sinks(cfg),
 		Palette: caelestia.Palette{Smart: cfg.Smart},
 		Wallpapers: &wallpapers.Library{
 			Dir:     cfg.WallDir,
@@ -111,6 +113,19 @@ func newService(cfg config.Config) *app.Service {
 		},
 		Switcher: caelestia.Switcher{},
 	}
+}
+
+func sinks(cfg config.Config) []app.Sink {
+	var out []app.Sink
+	if cfg.Nvim {
+		s, err := nvim.New(cfg.NvimDir, cfg.NvimTemplate)
+		if err != nil {
+			slog.Error("nvim disabled", "err", err)
+		} else {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 func daemon(ctx context.Context, cfg config.Config) error {
