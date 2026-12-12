@@ -1,0 +1,17 @@
+# build
+/bin/
+/dist/
+*.exe
+*.test
+*.out
+coverage.*
+
+# editors / os
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# local
+.env
+*.log
