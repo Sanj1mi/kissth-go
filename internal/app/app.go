@@ -42,6 +42,7 @@ type Switcher interface {
 
 // Service implements preview and commit.
 type Service struct {
+	Sinks      []Sink
 	Palette    Palette
 	Wallpapers Wallpapers
 	State      State
@@ -78,6 +79,8 @@ func (s *Service) Preview(ctx context.Context, hash string) error {
 		return err
 	}
 
+	s.fanOut(ctx, scheme)
+
 	s.applied = hash
 	slog.Debug("preview applied", "wallpaper", path,
 		"mode", scheme.Mode, "variant", scheme.Variant, "primary", scheme.Colours["primary"])
@@ -112,6 +115,9 @@ func (s *Service) Apply(ctx context.Context, path string) error {
 	if err := s.Switcher.Switch(ctx, scheme.Mode); err != nil {
 		return err
 	}
+
+	s.fanOut(ctx, scheme)
+
 	s.applied = hash
 	slog.Info("scheme committed", "wallpaper", path, "mode", scheme.Mode)
 	return nil
@@ -130,4 +136,18 @@ func (s *Service) scheme(ctx context.Context, hash, path string) (*domain.Scheme
 	}
 	s.cache[hash] = sc
 	return sc, nil
+}
+
+// Sink receives every scheme that goes live, for example an editor theme.
+// A failing sink is logged and never blocks the others.
+type Sink interface {
+	Apply(ctx context.Context, s *domain.Scheme) error
+}
+
+func (s *Service) fanOut(ctx context.Context, sc *domain.Scheme) {
+	for _, sink := range s.Sinks {
+		if err := sink.Apply(ctx, sc); err != nil {
+			slog.Error("sink", "err", err)
+		}
+	}
 }

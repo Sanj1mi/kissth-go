@@ -21,6 +21,10 @@ type Config struct {
 	Atomic      bool          // write scheme.json via rename instead of in place
 	Smart       bool          // let caelestia pick dark/light from the wallpaper
 	Verbose     bool
+
+	Nvim         bool   // generate the kissth_auto Neovim colorscheme
+	NvimDir      string // Neovim's colors directory
+	NvimTemplate string // custom template, empty means the built-in one
 }
 
 // Default returns the XDG based defaults used by Caelestia.
@@ -36,6 +40,8 @@ func Default() Config {
 		CommitDelay: 300 * time.Millisecond,
 		Atomic:      true,
 		Smart:       true,
+		Nvim:        true,
+		NvimDir:     filepath.Join(xdg("XDG_CONFIG_HOME", home, ".config"), "nvim", "colors"),
 	}
 }
 
@@ -51,6 +57,10 @@ func (c *Config) Bind(fs *flag.FlagSet) {
 	fs.BoolVar(&c.Atomic, "atomic", c.Atomic, "write scheme.json via rename")
 	fs.BoolVar(&c.Smart, "smart", c.Smart, "let caelestia switch dark/light by wallpaper brightness")
 	fs.BoolVar(&c.Verbose, "v", c.Verbose, "verbose logging")
+
+	fs.BoolVar(&c.Nvim, "nvim", c.Nvim, "generate the kissth_auto Neovim colorscheme")
+	fs.StringVar(&c.NvimDir, "nvim-dir", c.NvimDir, "Neovim colors directory")
+	fs.StringVar(&c.NvimTemplate, "nvim-template", c.NvimTemplate, "custom Neovim template")
 }
 
 func (c Config) SchemeJSON() string { return filepath.Join(c.StateDir, "scheme.json") }
