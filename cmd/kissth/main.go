@@ -13,13 +13,13 @@ import (
 
 	"github.com/Sanj1mi/kissth-go/internal/adapter/caelestia"
 	"github.com/Sanj1mi/kissth-go/internal/adapter/inotify"
+	"github.com/Sanj1mi/kissth-go/internal/adapter/nvim"
 	"github.com/Sanj1mi/kissth-go/internal/adapter/state"
 	"github.com/Sanj1mi/kissth-go/internal/adapter/systemd"
 	"github.com/Sanj1mi/kissth-go/internal/adapter/wallpapers"
 	"github.com/Sanj1mi/kissth-go/internal/app"
 	"github.com/Sanj1mi/kissth-go/internal/config"
 	"github.com/Sanj1mi/kissth-go/internal/doctor"
-	"github.com/Sanj1mi/kissth-go/internal/nvim"
 )
 
 // Set by the linker, see Makefile.
